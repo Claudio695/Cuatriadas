@@ -47,6 +47,7 @@ button{font-family:var(--f-body)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .seg button{border:0;background:var(--surface);color:var(--muted);padding:8px 12px;font-weight:600;font-size:.88rem;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
+#q-resp{flex-wrap:wrap;max-width:100%}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 select,input[type=number],textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
 textarea{width:100%;box-sizing:border-box;min-height:90px;font-family:var(--f-mono);font-size:.85rem}
@@ -96,7 +97,9 @@ kbd{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--line);bord
 fieldset{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
 legend{font-family:var(--f-display);font-weight:700;font-size:1rem;padding:0 6px}
 .row{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
-.row label{display:flex;gap:6px;align-items:center}
+.row label{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%}
+.row select{max-width:100%;min-width:0}
+.row label:has(input[type=checkbox]){flex-wrap:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:5px 11px;border-radius:999px;font:600 .88rem var(--f-body),var(--f-music);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
@@ -145,7 +148,9 @@ thead th{color:var(--muted);font-weight:600;font-size:.8rem}
       <div class="seg" id="q-resp">
         <button data-v="mental" aria-pressed="false">Mental (caminando)</button>
         <button data-v="teclado" aria-pressed="true">Teclado (sentado)</button>
-        <button data-v="clarinete" aria-pressed="false">Clarinete</button>
+        <button data-v="nt" aria-pressed="false">NT concert</button>
+        <button data-v="sib" aria-pressed="false">IT Sib</button>
+        <button data-v="mib" aria-pressed="false">IT Mib</button>
       </div></div>
       <div class="grp"><span class="label">Notas</span>
       <div class="seg" id="q-orden">
@@ -258,19 +263,32 @@ thead th{color:var(--muted);font-weight:600;font-size:.8rem}
         <label><input type="checkbox" id="s-enarm"> Aceptar enarmónicos en el teclado (D♯ por E♭)</label>
       </div>
       <div class="row">
+        <label>Repetición al equivocarse <select id="s-repmodo">
+          <option value="manual">Manual (botón Repetir)</option>
+          <option value="auto">Automática</option>
+        </select></label>
+      </div>
+      <div class="row" id="s-repauto">
+        <label>Espera antes de repetir (s) <input type="number" id="s-repespera" min="0.5" max="20" step="0.5" style="width:5em"></label>
+        <label>Máximo de repeticiones por tarjeta (0 = hasta acertar) <input type="number" id="s-repmax" min="0" max="20" step="1" style="width:5em"></label>
+      </div>
+      <div class="hint">Cuentan como error: respuesta incorrecta, tiempo agotado, “Mostrar respuesta” (teclado o instrumento) y “Fallé”. Con instrumento y sonido activado, la repetición automática espera a que termine de sonar la respuesta.</div>
+      <div class="row">
         <label>Pasar al siguiente tras un acierto (s, 0 = manual) <input type="number" id="s-avance" min="0" max="10" step="0.1" style="width:5em"></label>
       </div>
     </fieldset>
 
     <fieldset id="fs-clar">
-      <legend>Clarinete (micrófono)</legend>
-      <div class="hint">Se usa cuando la respuesta es “Clarinete”. El audio se analiza en tu equipo: no se graba ni se envía a ningún lado.</div>
+      <legend>Instrumento (micrófono)</legend>
+      <div class="hint">Se usa cuando la respuesta es “NT concert”, “IT Sib” o “IT Mib”. El acorde de la pantalla es siempre el escrito para tu instrumento. Transposición, raíz más grave, frecuencia mínima y A4 se guardan por separado para cada uno. El audio se analiza en tu equipo: no se graba ni se envía a ningún lado.</div>
       <div class="row">
-        <label>Instrumento <select id="c-trans">
-          <option value="-2">Clarinete en Si♭: el acorde de la pantalla es el escrito (suena un tono más grave)</option>
-          <option value="-3">Clarinete en La: el acorde de la pantalla es el escrito (suena una 3ª menor más grave)</option>
-          <option value="0">Sin transposición: el acorde de la pantalla suena tal cual</option>
+        <label>Instrumento <select id="c-inst">
+          <option value="nt">NT concert (no transpositor)</option>
+          <option value="sib">IT Sib</option>
+          <option value="mib">IT Mib</option>
         </select></label>
+        <label>Transposición <select id="c-trans"></select></label>
+        <label>Frecuencia mínima detectable (Hz) <input type="number" id="c-fmin" min="40" max="200" step="5" style="width:5em"></label>
       </div>
       <div class="row">
         <label>Raíz más grave (nota escrita) <select id="c-low"></select></label>
@@ -306,7 +324,7 @@ thead th{color:var(--muted);font-weight:600;font-size:.8rem}
         <div class="track"><div class="fill" id="c-lvl"></div></div>
         <div class="mus" id="c-testtxt">Tocá una nota…</div>
       </div>
-      <div class="hint">Calibración: la app mide cuánto se desvía tu clarinete de la afinación estándar tocando una misma nota en tres octavas, y ajusta el A4 con la mediana. Es una corrección global, no por nota.</div>
+      <div class="hint">Calibración: la app mide cuánto se desvía tu instrumento de la afinación estándar tocando una misma nota en hasta tres octavas a partir de la raíz más grave, y ajusta el A4 con la mediana. Es una corrección global, no por nota.</div>
       <div class="row">
         <label>Nota de calibración (escrita) <select id="c-calnote"></select></label>
         <button class="btn" id="c-cal">Calibrar</button>
@@ -342,7 +360,7 @@ thead th{color:var(--muted);font-weight:600;font-size:.8rem}
   <!-- ESTADÍSTICAS -->
   <section id="v-estad" class="panel" hidden>
     <div class="bar"><span class="label">Datos de</span>
-      <div class="seg" id="e-vista"><button data-v="tec" aria-pressed="true">Teclado y mental</button><button data-v="clar" aria-pressed="false">Clarinete</button></div>
+      <div class="seg" id="e-vista"><button data-v="tec" aria-pressed="true">Teclado y mental</button><button data-v="clar" aria-pressed="false">Instrumento</button></div>
     </div>
     <div class="hint" id="e-nota"></div>
     <div class="tbl-wrap"><table id="t1"></table></div>
@@ -478,7 +496,7 @@ function buildSeq(){
 }
 function adaptivePick(prevKey){
   const pl=pool();if(!pl.length)return null;
-  const w=pl.map(c=>{const s=(S.respuesta==="clarinete"?STC:ST)[keyOf(c)];if(!s||!s.n)return 3;const err=1-s.ok/s.n;const mean=s.ok?s.tSum/s.ok:LIM()*2;return 0.5+4*err+1.5*Math.min(2.5,mean/LIM());});
+  const w=pl.map(c=>{const s=(isInst(S.respuesta)?STC:ST)[keyOf(c)];if(!s||!s.n)return 3;const err=1-s.ok/s.n;const mean=s.ok?s.tSum/s.ok:LIM()*2;return 0.5+4*err+1.5*Math.min(2.5,mean/LIM());});
   let tot=0;pl.forEach((c,i)=>{if(keyOf(c)===prevKey&&pl.length>1)w[i]=0;tot+=w[i];});
   let r=Math.random()*tot;for(let i=0;i<pl.length;i++){r-=w[i];if(r<=0)return{c:pl[i],ctx:"Adaptativo"};}return{c:pl[pl.length-1],ctx:"Adaptativo"};
 }
@@ -488,7 +506,9 @@ const DEF={respuesta:"teclado",orden:"1357",modo:"calidad",sesion:20,calidades:[
   tonMay:["C","F","Bb","Eb","G","D"],tonMen:["A","D","G","C"],escala:"mayor",familias:["T","SD","D"],progs:["iiVI","iiVi"],tonMin:"mM7",
   custom:"ii–V–I con dominante secundario: Em7 A7 Dm7 G7 Cmaj7\nTurnaround: Cmaj7 A7 Dm7 G7",
   limite:6,vencer:"seguir",limiteClar:10,vencerClar:"seguir",enarm:false,avance:1.2,sonido:true,notaMs:350,vol:0.6,cursors:{},
-  clLow:60,clTrans:-2,contorno:"fijo",anyOct:false,fund:true,tolCent:40,a4:440,minDur:80,umbralDb:-45,micId:"",calPc:0};
+  repModo:"manual",repEspera:2.5,repMax:3,
+  inst:"sib",perf:{nt:{trans:0,low:60,a4:440,fmin:60},sib:{trans:-2,low:60,a4:440,fmin:100},mib:{trans:-9,low:60,a4:440,fmin:100}},
+  contorno:"fijo",anyOct:false,fund:true,tolCent:40,minDur:80,umbralDb:-45,micId:"",calPc:0};
 let S=JSON.parse(JSON.stringify(DEF));
 let ST={}; // estadísticas por acorde (teclado y mental)
 let STC={}; // estadísticas por acorde (clarinete)
@@ -496,8 +516,23 @@ let DB=null,UID=null;
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const $=id=>document.getElementById(id);
 const status=t=>{$("status").textContent=t;$("s-status").textContent=t;};
-function mergeSettings(o){if(o&&typeof o==="object"){for(const k in DEF)if(o[k]!==undefined)S[k]=o[k];if(o.limiteClar===undefined&&o.limite!==undefined)S.limiteClar=o.limite;if(o.vencerClar===undefined&&o.vencer!==undefined)S.vencerClar=o.vencer;}}
-const LIM=()=>S.respuesta==="clarinete"?S.limiteClar:S.limite;
+const isInst=r=>r==="nt"||r==="sib"||r==="mib";
+const PF=()=>S.perf[S.inst];
+/* Transposición: semitonos a sumar a la nota escrita para obtener la que suena. */
+const TRANS={
+  nt:[[0,"Suena como está escrito",60],[-12,"Suena una 8ª abajo (contrabajo, guitarra)",40],[12,"Suena una 8ª arriba (piccolo)",100]],
+  sib:[[-2,"Suena un tono abajo (clarinete, trompeta, saxo soprano)",100],[-14,"Suena una 9ª mayor abajo (saxo tenor, clarinete bajo)",60]],
+  mib:[[-9,"Suena una 6ª mayor abajo (saxo alto)",100],[3,"Suena una 3ª menor arriba (requinto)",100],[-21,"Suena una 13ª mayor abajo (saxo barítono)",60]]};
+function mergeSettings(o){if(!o||typeof o!=="object")return;
+  for(const k in DEF)if(k!=="perf"&&o[k]!==undefined)S[k]=o[k];
+  if(o.perf)for(const k in S.perf)Object.assign(S.perf[k],o.perf[k]||{});
+  else{ /* ajustes guardados por la versión anterior (solo clarinete) */
+    const id=o.clTrans===0?"nt":"sib";S.inst=id;const p=S.perf[id];
+    if(o.clLow!==undefined)p.low=o.clLow;if(o.a4!==undefined)p.a4=o.a4;
+    if(o.respuesta==="clarinete")S.respuesta=id;}
+  if(isInst(S.respuesta))S.inst=S.respuesta;
+  if(o.limiteClar===undefined&&o.limite!==undefined)S.limiteClar=o.limite;if(o.vencerClar===undefined&&o.vencer!==undefined)S.vencerClar=o.vencer;}
+const LIM=()=>isInst(S.respuesta)?S.limiteClar:S.limite;
 const LIMV=()=>statsView==="clar"?S.limiteClar:S.limite;
 mergeSettings(LS.get("cuatriadas.settings"));ST=LS.get("cuatriadas.stats")||{};STC=LS.get("cuatriadas.statsClar")||{};
 
@@ -524,10 +559,16 @@ const ORD=()=>S.orden==="3751"?[1,3,2,0]:[0,1,2,3];
 const DEGL=["1","3","5","7"];
 const fmt=t=>t.toFixed(1).replace(".",",")+" s";
 function modeSig(){return S.modo+"|"+JSON.stringify([S.calidades,S.grafia,S.raices,S.tonMay,S.tonMen,S.escala,S.familias,S.progs,S.tonMin,S.custom])}
-let starting=false;
+let starting=false,autoReps=0;
+/* Repetición automática tras un error. Devuelve true si quedó programada. */
+function autoRepeat(){
+  if(S.repModo!=="auto"||!running||(S.repMax>0&&autoReps>=S.repMax))return false;
+  let w=S.repEspera;
+  if(isInst(S.respuesta)&&S.sonido){const d=S.notaMs/1000;w=Math.max(w,d*4.4+1.9);}
+  clearTimeout(advT);advT=setTimeout(()=>{if(!running||phase!=="done")return;autoReps++;next(true);},w*1000);return true;}
 async function startSession(){
   if(starting)return;clearTimeout(advT);results=[];idx=0;prevKey=null;
-  if(S.respuesta==="clarinete"){starting=true;const ok=await micStart();if(!ok){starting=false;return;}await new Promise(r=>setTimeout(r,350));starting=false;}
+  if(isInst(S.respuesta)){starting=true;const ok=await micStart();if(!ok){starting=false;return;}await new Promise(r=>setTimeout(r,350));starting=false;}
   if(S.modo==="adaptativo"){items=null;if(!pool().length){status("No hay calidades elegidas: activá al menos una en Ajustes.");micStop();return;}}
   else{const seq=buildSeq();if(!seq.length){status("Esta combinación de ajustes no genera acordes. Revisá calidades, tonalidades o progresiones en Ajustes.");micStop();return;}
     const sig=modeSig();let c=S.cursors[S.modo];if(!c||c.sig!==sig)c={sig,pos:0};
@@ -540,11 +581,11 @@ async function startSession(){
 function total(){return items?items.length:S.sesion;}
 function repeatCard(){if(!running||!cur)return;next(true);}
 function next(rep){
-  clearTimeout(advT);
+  clearTimeout(advT);if(!rep)autoReps=0;
   if(!rep&&idx>=total()){finish();return;}
   const it=rep?cur:(items?items[idx]:adaptivePick(prevKey));cur=it;prevKey=keyOf(it.c);
   entered=[];accBuf=0;phase="ask";
-  const clar=S.respuesta==="clarinete";$("microw").hidden=!clar;
+  const clar=isInst(S.respuesta);$("microw").hidden=!clar;
   if(clar){cur.exp=clarExpected(it.c);cur.got=[];cur.tFirst=null;cur.tLast=null;NT.run=null;NT.last=null;NT.armed=(NT.silentStart!==null&&performance.now()-NT.silentStart>=120);}
   $("ctx").textContent=it.ctx;const sy=$("sym");sy.classList.remove("idle");sy.textContent=symOf(it.c);
   $("answer").textContent="";$("verdict").hidden=true;$("timer").hidden=false;
@@ -553,13 +594,13 @@ function next(rep){
   t0=performance.now();cancelAnimationFrame(raf);tick();
 }
 function elapsed(){return(performance.now()-t0)/1000;}
-function tick(){if(phase!=="ask")return;const e=elapsed();const clar=S.respuesta==="clarinete";const f=$("fill");$("secs").textContent=fmt(e);
+function tick(){if(phase!=="ask")return;const e=elapsed();const clar=isInst(S.respuesta);const f=$("fill");$("secs").textContent=fmt(e);
   if(clar&&cur.tFirst!==null){f.style.width="100%";f.classList.remove("over");}
   else{f.style.width=Math.min(100,e/LIM()*100)+"%";f.classList.toggle("over",e>LIM());
-    if(e>LIM()&&(S.respuesta==="clarinete"?S.vencerClar:S.vencer)==="cortar"&&(S.respuesta==="teclado"||clar)){if(clar)gradeClar(false,"tiempo");else grade(false,e,true);return;}}
+    if(e>LIM()&&(clar?S.vencerClar:S.vencer)==="cortar"&&(S.respuesta==="teclado"||clar)){if(clar)gradeClar(false,"tiempo");else grade(false,e,true);return;}}
   raf=requestAnimationFrame(tick);}
 function renderSlots(){const sl=$("slots");sl.hidden=S.respuesta==="mental";if(sl.hidden)return;const o=ORD();sl.innerHTML="";
-  const clar=S.respuesta==="clarinete";const filled=clar?(cur&&cur.got?cur.got.length:0):entered.length;
+  const clar=isInst(S.respuesta);const filled=clar?(cur&&cur.got?cur.got.length:0):entered.length;
   o.forEach((ti,i)=>{const d=document.createElement("div");d.className="slot";const g=document.createElement("div");g.className="deg";g.textContent=DEGL[ti]==="1"?"Raíz":DEGL[ti]+"ª";
     const b=document.createElement("div");b.className="box mus";b.id="slot"+i;
     if(i<filled){b.textContent=clar?"●":nm(entered[i]);b.classList.add("filled");}
@@ -568,8 +609,8 @@ function renderSlots(){const sl=$("slots");sl.hidden=S.respuesta==="mental";if(s
 function renderControls(){
   const pad=$("pad"),act=$("actions"),keys=$("keys");act.innerHTML="";pad.hidden=true;keys.textContent="";
   if(phase==="idle"){const b=btn("Empezar sesión","primary",startSession);act.append(b);keys.innerHTML="<kbd>Espacio</kbd> empieza";return;}
-  if(S.respuesta==="clarinete"){
-    if(phase==="ask"){act.append(btn("Mostrar respuesta","",()=>gradeClar(false,"mostró")));keys.innerHTML="Tocá las 4 notas en el clarinete · <kbd>Espacio</kbd> muestra la respuesta";}
+  if(isInst(S.respuesta)){
+    if(phase==="ask"){act.append(btn("Mostrar respuesta","",()=>gradeClar(false,"mostró")));keys.innerHTML="Tocá las 4 notas en tu instrumento · <kbd>Espacio</kbd> muestra la respuesta";}
     else{act.append(btn("Siguiente","primary",advance));keys.innerHTML="<kbd>Enter</kbd> siguiente";}
     if(running)act.append(btn("Repetir","",repeatCard),btn("Terminar","",finish));return;}
   if(S.respuesta==="teclado"){
@@ -611,7 +652,7 @@ function grade(okv,t,forced){
   else if(t<=LIM()){v.className="verdict fast";v.textContent="Rápido · "+fmt(t);}
   else{v.className="verdict slow";v.textContent="Correcto pero lento · "+fmt(t);}
   renderControls();
-  if(okv&&S.avance>0)advT=setTimeout(advance,S.avance*1000);
+  if(okv){if(S.avance>0)advT=setTimeout(advance,S.avance*1000);}else autoRepeat();
 }
 function advance(){if(phase!=="done")return;idx++;next();}
 function finish(){
@@ -629,7 +670,7 @@ function finish(){
   const worst=results.slice().sort((a,b)=>(a.ok===b.ok?b.t-a.t:a.ok?1:-1)).slice(0,5).filter(r=>!r.ok||r.t>LIM());
   if(worst.length){const w=document.createElement("div");w.className="hint mus";w.textContent="A repasar: "+worst.map(r=>symOf(r.c)+(r.ok?" ("+fmt(r.t)+")":" (error)")).join(", ");sum.append(w);}
   if(fast/n>=0.9&&LIM()>1){const p=document.createElement("div");p.className="hint";p.textContent="Hiciste el 90 % o más dentro del límite. Podés bajarlo a "+fmt(LIM()-0.5)+".";
-    const b=btn("Bajar a "+fmt(LIM()-0.5),"",()=>{{const k=S.respuesta==="clarinete"?"limiteClar":"limite";S[k]=Math.max(1,S[k]-0.5);}saveSettings();renderSettings();b.disabled=true;b.textContent="Límite: "+fmt(S.limite);});sum.append(p,b);}
+    const b=btn("Bajar a "+fmt(LIM()-0.5),"",()=>{{const k=isInst(S.respuesta)?"limiteClar":"limite";S[k]=Math.max(1,S[k]-0.5);}saveSettings();renderSettings();b.disabled=true;b.textContent="Límite: "+fmt(LIM());});sum.append(p,b);}
   box.append(sum);renderControls();renderStats();
 }
 
@@ -642,7 +683,7 @@ function renderSettings(){
   const sm=$("s-modo"),qm=$("q-modo");[sm,qm].forEach(s=>{s.innerHTML="";for(const k in MODES){const o=document.createElement("option");o.value=k;o.textContent=MODES[k].nom;s.append(o);}s.value=S.modo;});
   $("s-criterio").innerHTML=MODES[S.modo].crit;
   $("s-sesion").value=S.sesion;$("s-grafia").value=S.grafia;$("s-raices").value=S.raices;$("s-escala").value=S.escala;$("s-tonmin").value=S.tonMin;
-  $("s-custom").value=S.custom;$("s-limite").value=S.limite;$("s-vencer").value=S.vencer;$("s-enarm").checked=S.enarm;$("s-avance").value=S.avance;
+  $("s-custom").value=S.custom;$("s-limite").value=S.limite;$("s-vencer").value=S.vencer;$("s-enarm").checked=S.enarm;$("s-repmodo").value=S.repModo;$("s-repespera").value=S.repEspera;$("s-repmax").value=S.repMax;$("s-repauto").hidden=S.repModo!=="auto";$("s-avance").value=S.avance;
   $("s-sonido").checked=S.sonido;$("s-notams").value=S.notaMs;$("s-vol").value=S.vol;
   chips($("s-calidades"),QLIST,S.calidades,q=>"C"+Q[q].sym,(v,on)=>{toggleIn(S.calidades,v,on);changed();});
   chips($("s-tonmay"),MAJ_KEYS,S.tonMay,k=>keyName(k),(v,on)=>{toggleIn(S.tonMay,v,on);changed();});
@@ -654,7 +695,8 @@ function renderSettings(){
 function customErr(){const r=parseCustom(S.custom);$("s-custom-err").textContent=r.bad.length?"No reconozco: "+r.bad.join(", "):"";}
 function bindSettings(){
   const num=(id,key,min,max)=>$(id).addEventListener("change",e=>{let v=parseFloat(String(e.target.value).replace(",","."));if(isNaN(v))v=DEF[key];v=Math.min(max,Math.max(min,v));S[key]=v;e.target.value=v;changed();});
-  num("s-sesion","sesion",5,200);num("s-limite","limite",1,30);num("s-avance","avance",0,10);num("s-notams","notaMs",120,1500);
+  num("s-sesion","sesion",5,200);num("s-repespera","repEspera",0.5,20);num("s-repmax","repMax",0,20);
+  $("s-repmodo").addEventListener("change",e=>{S.repModo=e.target.value;$("s-repauto").hidden=S.repModo!=="auto";if(phase==="done")clearTimeout(advT);changed();});num("s-limite","limite",1,30);num("s-avance","avance",0,10);num("s-notams","notaMs",120,1500);
   const sel=(id,key)=>$(id).addEventListener("change",e=>{S[key]=e.target.value;changed();if(key==="modo")renderSettings();});
   sel("s-modo","modo");sel("s-grafia","grafia");sel("s-raices","raices");sel("s-escala","escala");sel("s-tonmin","tonMin");sel("s-vencer","vencer");
   $("s-enarm").addEventListener("change",e=>{S.enarm=e.target.checked;changed();});
@@ -665,8 +707,14 @@ function bindSettings(){
   $("q-modo").addEventListener("change",e=>{S.modo=e.target.value;changed();renderSettings();});
   segBind("q-resp","respuesta");segBind("q-orden","orden");
 }
-function segBind(id,key){$(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const prev=S[key];S[key]=b.dataset.v;changed();
-  if(key==="respuesta"&&running&&prev!==S.respuesta&&(prev==="clarinete"||S.respuesta==="clarinete")){finish();return;}
+function setResp(v){const prev=S.respuesta;S.respuesta=v;
+  if(isInst(v)&&v!==S.inst){S.inst=v;calReset(true);if(MIC.sink){MIC.sink=null;testUi(false);}if(!running)micStop();}
+  changed();renderClar();
+  if(running&&prev!==v&&(isInst(prev)||isInst(v))){finish();return;}
+  if(running&&phase==="ask"){entered=[];accBuf=0;renderSlots();renderControls();}}
+function segBind(id,key){$(id).querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  if(key==="respuesta"){setResp(b.dataset.v);return;}
+  S[key]=b.dataset.v;changed();
   if(running&&phase==="ask"){entered=[];accBuf=0;renderSlots();renderControls();}}));}
 function renderQuick(){
   ["q-resp","q-orden"].forEach(id=>{const key=id==="q-resp"?"respuesta":"orden";$(id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S[key]));});
@@ -683,7 +731,7 @@ function renderStats(){
   const SRC=statsView==="clar"?STC:ST;for(const k in SRC){const s=SRC[k];const i=k.lastIndexOf("_");const q=k.slice(i+1);const r=parseNote(k.slice(0,i));if(!r||!Q[q])continue;any=true;
     const a=agg[q]||(agg[q]={n:0,ok:0,fast:0,tSum:0,cells:{}});a.n+=s.n;a.ok+=s.ok;a.fast+=s.fast;a.tSum+=s.tSum;
     const p=pc(r);const c=a.cells[p]||(a.cells[p]={n:0,ok:0,tSum:0});c.n+=s.n;c.ok+=s.ok;c.tSum+=s.tSum;}
-  $("e-nota").textContent=any?"Datos acumulados de todas tus sesiones ("+"guardados en este dispositivo"+"). Límite actual: "+fmt(LIMV())+"."+(statsView==="clar"?" En clarinete, el tiempo medido es hasta la primera nota.":""):"Todavía no hay datos"+(statsView==="clar"?" de clarinete":"")+": hacé una sesión de práctica.";
+  $("e-nota").textContent=any?"Datos acumulados de todas tus sesiones ("+"guardados en este dispositivo"+"). Límite actual: "+fmt(LIMV())+"."+(statsView==="clar"?" Con instrumento, el tiempo medido es hasta la primera nota.":""):"Todavía no hay datos"+(statsView==="clar"?" de instrumento":"")+": hacé una sesión de práctica.";
   const t1=$("t1");t1.innerHTML="";const cap=document.createElement("caption");cap.textContent="Tabla 1 — Resumen por calidad";t1.append(cap);
   const th=document.createElement("thead");th.innerHTML="<tr><th>Calidad</th><th>Intentos</th><th>% acierto</th><th>% dentro del límite</th><th>Tiempo medio</th></tr>";t1.append(th);
   const tb=document.createElement("tbody");
@@ -700,7 +748,7 @@ function renderStats(){
       else td.textContent="·";tr.append(td);});b2.append(tr);});
   t2.append(b2);
 }
-function askReset(){const box=$("e-reset-box");box.innerHTML="";const t=document.createElement("span");t.textContent="¿Borrar las estadísticas de "+(statsView==="clar"?"clarinete":"teclado y mental")+"? No se puede deshacer.";
+function askReset(){const box=$("e-reset-box");box.innerHTML="";const t=document.createElement("span");t.textContent="¿Borrar las estadísticas de "+(statsView==="clar"?"instrumento":"teclado y mental")+"? No se puede deshacer.";
   box.append(t,btn("Sí, borrar","primary",()=>{if(statsView==="clar")STC={};else ST={};saveStat();renderStats();restoreReset();}),btn("Cancelar","",restoreReset));}
 function restoreReset(){const box=$("e-reset-box");box.innerHTML="";box.append(btn("Borrar estadísticas","",askReset));}
 $("e-reset").addEventListener("click",askReset);
@@ -715,7 +763,7 @@ document.addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
   if(phase==="idle"){if(k===" "){e.preventDefault();startSession();}return;}
   if(phase==="done"){if(k==="Enter"||k===" "){e.preventDefault();advance();}return;}
-  if(S.respuesta==="clarinete"){if(phase==="ask"&&k===" "){e.preventDefault();gradeClar(false,"mostró");}return;}
+  if(isInst(S.respuesta)){if(phase==="ask"&&k===" "){e.preventDefault();gradeClar(false,"mostró");}return;}
   if(S.respuesta==="mental"){
     if(phase==="ask"&&k===" "){e.preventDefault();reveal();}
     else if(phase==="rate"){if(k==="1"){e.preventDefault();grade(true,cur.t);}else if(k==="2"){e.preventDefault();grade(false,cur.t);}}
@@ -743,7 +791,7 @@ function analyseFrame(buf,sr){
   const N=buf.length;let sum=0;for(let i=0;i<N;i++)sum+=buf[i]*buf[i];const rms=Math.sqrt(sum/N);const out={rms,f:0};
   if(rms<Math.pow(10,S.umbralDb/20))return out;
   if(!HANN||HANN.length!==N){HANN=new Float32Array(N);for(let i=0;i<N;i++)HANN[i]=0.5-0.5*Math.cos(2*Math.PI*i/(N-1));}
-  const tauMax=Math.floor(sr/100),tauMin=Math.max(2,Math.floor(sr/2200)),W=N-tauMax;
+  const tauMax=Math.floor(sr/PF().fmin),tauMin=Math.max(2,Math.floor(sr/2200)),W=N-tauMax;
   const d=new Float32Array(tauMax+2);d[0]=1;let run=0;
   for(let t=1;t<=tauMax;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x;}run+=s;d[t]=s*t/(run||1);}
   let tau=-1;
@@ -751,12 +799,12 @@ function analyseFrame(buf,sr){
   if(tau<0){let mi=tauMin;for(let t=tauMin;t<=tauMax;t++)if(d[t]<d[mi])mi=t;if(d[mi]<0.25)tau=mi;else return out;}
   let tt=tau;if(tau>1&&tau<tauMax){const a=d[tau-1],b=d[tau],c=d[tau+1],den=2*(2*b-c-a);if(Math.abs(den)>1e-9)tt=tau+(c-a)/den;}
   let f=sr/tt;
-  if(S.fund){for(const k of [3,2]){const fc=f/k;if(fc<105)continue;if(gzm(buf,fc,sr)>=0.06*gzm(buf,f,sr)){f=fc;break;}}}
+  if(S.fund){for(const k of [3,2]){const fc=f/k;if(fc<PF().fmin*1.05)continue;if(gzm(buf,fc,sr)>=0.06*gzm(buf,f,sr)){f=fc;break;}}}
   out.f=f;return out;
 }
 function frameHandler(ts,fr){
   const voiced=fr.f>0,db=20*Math.log10(Math.max(fr.rms,1e-6));
-  const m=voiced?69+12*Math.log2(fr.f/S.a4):null;
+  const m=voiced?69+12*Math.log2(fr.f/PF().a4):null;
   const info={voiced,db,f:fr.f,m};
   if(MIC.sink)MIC.sink(ts,info);
   sessionUi(ts,info);
@@ -774,7 +822,7 @@ function frameHandler(ts,fr){
 function sessionUi(ts,info){
   if(ts-lastUi<100||!$("microw")||$("microw").hidden)return;lastUi=ts;
   $("miclvl").style.width=Math.max(0,Math.min(100,(info.db+70)/70*100))+"%";
-  $("micstate").textContent=phase!=="ask"?"":(!NT.armed?"Esperá a que termine la nota anterior…":info.voiced?"Escucho "+midiName(Math.round(info.m)-S.clTrans):"Escuchando…");
+  $("micstate").textContent=phase!=="ask"?"":(!NT.armed?"Esperá a que termine la nota anterior…":info.voiced?"Escucho "+midiName(Math.round(info.m)-PF().trans):"Escuchando…");
 }
 function micLoop(){if(!MIC.on)return;MIC.an.getFloatTimeDomainData(MIC.buf);frameHandler(performance.now(),analyseFrame(MIC.buf,MIC.ctx.sampleRate));MIC.raf=requestAnimationFrame(micLoop);}
 async function micStart(){
@@ -784,8 +832,8 @@ async function micStart(){
     MIC.stream=await navigator.mediaDevices.getUserMedia({audio:a});}
   catch(e){const n=e&&e.name;status(n==="NotAllowedError"?"No tengo permiso para usar el micrófono. Habilitalo desde el candado de la barra de direcciones y volvé a intentar.":n==="NotFoundError"?"No encuentro ningún micrófono.":"No pude abrir el micrófono ("+(n||"error")+").");return false;}
   const Ctx=window.AudioContext||window.webkitAudioContext;MIC.ctx=new Ctx();if(MIC.ctx.state==="suspended")await MIC.ctx.resume();
-  MIC.src=MIC.ctx.createMediaStreamSource(MIC.stream);MIC.an=MIC.ctx.createAnalyser();MIC.an.fftSize=2048;MIC.an.smoothingTimeConstant=0;MIC.src.connect(MIC.an);
-  MIC.buf=new Float32Array(2048);MIC.on=true;NT.silentStart=null;NT.armed=false;NT.run=null;NT.last=null;
+  MIC.src=MIC.ctx.createMediaStreamSource(MIC.stream);MIC.an=MIC.ctx.createAnalyser();MIC.an.fftSize=PF().fmin<70?4096:2048;MIC.an.smoothingTimeConstant=0;MIC.src.connect(MIC.an);
+  MIC.buf=new Float32Array(MIC.an.fftSize);MIC.on=true;NT.silentStart=null;NT.armed=false;NT.run=null;NT.last=null;
   micDevices();MIC.raf=requestAnimationFrame(micLoop);status("Micrófono activo.");return true;}
 function micStop(){MIC.on=false;cancelAnimationFrame(MIC.raf);try{MIC.stream&&MIC.stream.getTracks().forEach(t=>t.stop());}catch(e){}try{MIC.ctx&&MIC.ctx.close();}catch(e){}MIC.stream=null;MIC.ctx=null;MIC.sink=null;testUi(false);calReset(false);}
 async function micDevices(){try{const sel=$("c-mic");if(!sel||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
@@ -795,15 +843,15 @@ async function micDevices(){try{const sel=$("c-mic");if(!sel||!navigator.mediaDe
   sel.value=S.micId;if(sel.value!==S.micId)sel.value="";}catch(e){}}
 /* ---- qué se espera y cómo se califica ---- */
 function clarExpected(c){
-  const rootM=S.clLow+mod12(pc(c.root)-S.clLow);const stack=c.semis.map(x=>rootM+x);let seq;
+  const low=PF().low;const rootM=low+mod12(pc(c.root)-low);const stack=c.semis.map(x=>rootM+x);let seq;
   if(S.contorno==="asc"){seq=[];let prev=null;for(const i of ORD()){let m=stack[i];if(prev!==null)while(m<=prev)m+=12;seq.push(m);prev=m;}}
   else seq=ORD().map(i=>stack[i]);
-  return seq.map(m=>m+S.clTrans);
+  return seq.map(m=>m+PF().trans);
 }
 function onClarNote(ev){
-  if(phase!=="ask"||S.respuesta!=="clarinete"||!cur||!cur.exp)return;
+  if(phase!=="ask"||!isInst(S.respuesta)||!cur||!cur.exp)return;
   const i=cur.got.length,exp=cur.exp[i];
-  const det={name:midiName(ev.m-S.clTrans),exp:midiName(exp-S.clTrans),cents:ev.cents};
+  const det={name:midiName(ev.m-PF().trans),exp:midiName(exp-PF().trans),cents:ev.cents};
   const okP=S.anyOct?mod12(ev.m)===mod12(exp):ev.m===exp;
   const why=!okP?"nota":Math.abs(ev.cents)>S.tolCent?"afinacion":null;
   cur.got.push({m:ev.m,onset:ev.onset,ok:!why,why,det});
@@ -827,21 +875,27 @@ function gradeClar(okv,reason,det){
     v.textContent=errs.length&&reason===undefined?"Error · "+errs.join(" · "):reason==="tiempo"?"Tiempo agotado":"Respuesta mostrada";
     playSeq(cur.exp);}
   renderControls();
-  if(okv&&S.avance>0)advT=setTimeout(advance,S.avance*1000);
+  if(okv){if(S.avance>0)advT=setTimeout(advance,S.avance*1000);}else autoRepeat();
 }
 /* ---- ajustes y prueba del micrófono ---- */
 function renderClar(){
-  const sl=$("c-low");if(!sl)return;
-  if(!sl.options.length)[[52,"E3"],[53,"F3"],[55,"G3"],[57,"A3"],[59,"B3"],[60,"C4 (do central escrito)"],[62,"D4"],[64,"E4"],[65,"F4"],[67,"G4"]].forEach(([m,n])=>{const o=document.createElement("option");o.value=m;o.textContent=n;sl.append(o);});
-  sl.value=String(S.clLow);$("c-trans").value=String(S.clTrans);$("c-cont").value=S.contorno;$("c-anyoct").checked=S.anyOct;$("c-fund").checked=S.fund;
-  $("c-tol").value=S.tolCent;$("c-limite").value=S.limiteClar;$("c-vencer").value=S.vencerClar;$("c-a4").value=S.a4;$("c-mindur").value=S.minDur;$("c-thr").value=S.umbralDb;micDevices();renderCalSel();
+  const sl=$("c-low");if(!sl)return;const p=PF();
+  if(!sl.options.length)for(let m=36;m<=72;m++){if(![0,2,4,5,7,9,11].includes(m%12))continue;const o=document.createElement("option");o.value=m;o.textContent="CDEFGAB"[[0,2,4,5,7,9,11].indexOf(m%12)]+(Math.floor(m/12)-1)+(m===60?" (do central escrito)":"");sl.append(o);}
+  const tr=$("c-trans");tr.innerHTML="";TRANS[S.inst].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;tr.append(o);});
+  $("c-inst").value=S.inst;sl.value=String(p.low);tr.value=String(p.trans);$("c-fmin").value=p.fmin;$("c-cont").value=S.contorno;$("c-anyoct").checked=S.anyOct;$("c-fund").checked=S.fund;
+  $("c-tol").value=S.tolCent;$("c-limite").value=S.limiteClar;$("c-vencer").value=S.vencerClar;$("c-a4").value=p.a4;$("c-mindur").value=S.minDur;$("c-thr").value=S.umbralDb;micDevices();renderCalSel();
 }
+/* El micrófono se reabre si cambia un parámetro que afecta al análisis. */
+function micRefresh(){calReset(true);if(MIC.sink){MIC.sink=null;testUi(false);}if(running){finish();}else micStop();}
 function testUi(on){const b=$("c-test");if(!b)return;b.textContent=on?"Detener prueba":"Probar micrófono";$("c-testout").hidden=!on;}
 function bindClar(){
   const num=(id,key,min,max)=>$(id).addEventListener("change",e=>{let v=parseFloat(String(e.target.value).replace(",","."));if(isNaN(v))v=DEF[key];v=Math.min(max,Math.max(min,v));S[key]=v;e.target.value=v;changed();});
-  num("c-tol","tolCent",10,50);num("c-limite","limiteClar",1,60);$("c-vencer").addEventListener("change",e=>{S.vencerClar=e.target.value;changed();});num("c-a4","a4",415,466);num("c-mindur","minDur",30,300);num("c-thr","umbralDb",-70,-20);
-  $("c-trans").addEventListener("change",e=>{S.clTrans=parseInt(e.target.value,10);changed();});
-  $("c-low").addEventListener("change",e=>{S.clLow=parseInt(e.target.value,10);changed();});
+  num("c-tol","tolCent",10,50);num("c-limite","limiteClar",1,60);$("c-vencer").addEventListener("change",e=>{S.vencerClar=e.target.value;changed();});num("c-mindur","minDur",30,300);num("c-thr","umbralDb",-70,-20);
+  const pnum=(id,key,min,max)=>$(id).addEventListener("change",e=>{let v=parseFloat(String(e.target.value).replace(",","."));if(isNaN(v))v=DEF.perf[S.inst][key];v=Math.min(max,Math.max(min,v));PF()[key]=v;e.target.value=v;micRefresh();changed();});
+  pnum("c-a4","a4",415,466);pnum("c-fmin","fmin",40,200);
+  $("c-inst").addEventListener("change",e=>{const v=e.target.value;if(isInst(S.respuesta)){setResp(v);return;}micRefresh();S.inst=v;changed();renderClar();});
+  $("c-trans").addEventListener("change",e=>{const v=parseInt(e.target.value,10);PF().trans=v;PF().fmin=TRANS[S.inst].find(x=>x[0]===v)[2];micRefresh();changed();renderClar();});
+  $("c-low").addEventListener("change",e=>{PF().low=parseInt(e.target.value,10);changed();});
   $("c-cont").addEventListener("change",e=>{S.contorno=e.target.value;changed();});
   $("c-anyoct").addEventListener("change",e=>{S.anyOct=e.target.checked;changed();});
   $("c-fund").addEventListener("change",e=>{S.fund=e.target.checked;changed();});
@@ -851,7 +905,7 @@ function bindClar(){
     if(MIC.sink){MIC.sink=null;if(!running)micStop();testUi(false);return;}
     if(!(await micStart()))return;testUi(true);let last=0;
     MIC.sink=(ts,i)=>{if(ts-last<100)return;last=ts;$("c-lvl").style.width=Math.max(0,Math.min(100,(i.db+70)/70*100))+"%";
-      $("c-testtxt").textContent=i.voiced?"Suena "+midiName(Math.round(i.m))+" · escrita "+midiName(Math.round(i.m)-S.clTrans)+" ("+(((i.m-Math.round(i.m))*100)>=0?"+":"")+Math.round((i.m-Math.round(i.m))*100)+" ¢) · "+i.f.toFixed(1).replace(".",",")+" Hz":"Sin nota · nivel "+i.db.toFixed(0)+" dB";};});
+      $("c-testtxt").textContent=i.voiced?"Suena "+midiName(Math.round(i.m))+" · escrita "+midiName(Math.round(i.m)-PF().trans)+" ("+(((i.m-Math.round(i.m))*100)>=0?"+":"")+Math.round((i.m-Math.round(i.m))*100)+" ¢) · "+i.f.toFixed(1).replace(".",",")+" Hz":"Sin nota · nivel "+i.db.toFixed(0)+" dB";};});
   document.querySelectorAll("#e-vista button").forEach(b=>b.addEventListener("click",()=>{statsView=b.dataset.v;document.querySelectorAll("#e-vista button").forEach(x=>x.setAttribute("aria-pressed",x===b));restoreReset();renderStats();}));
 }
 
@@ -868,13 +922,13 @@ function calRender(){
     if(cur)d.style.fontWeight="700";L.append(d);});
   $("c-calskip").hidden=CAL.done;$("c-calapply").hidden=!(CAL.done&&CAL.newA4);
   if(CAL.done){const v=CAL.steps.filter(x=>x.dev!==null);
-    $("c-caltxt").textContent=!v.length?"No hubo mediciones: probá de nuevo o revisá el umbral de señal.":"Desvío mediano: "+sg(CAL.med)+" → A4 = "+CAL.newA4.toFixed(1).replace(".",",")+" Hz."+(Math.abs(CAL.med)>30?" El desvío es grande: conviene ajustar el barrilete del clarinete antes de calibrar.":"");}
+    $("c-caltxt").textContent=!v.length?"No hubo mediciones: probá de nuevo o revisá el umbral de señal.":"Desvío mediano: "+sg(CAL.med)+" → A4 = "+CAL.newA4.toFixed(1).replace(".",",")+" Hz."+(Math.abs(CAL.med)>30?" El desvío es grande: conviene afinar el instrumento antes de calibrar.":"");}
 }
 function calSink(ts,info){
   const st=CAL.steps[CAL.i];if(!st||CAL.done)return;
   const inr=info.voiced&&Math.abs((info.m-st.exp)*100)<80;
   if(ts-CAL.lastUi>=100){CAL.lastUi=ts;$("c-callvl").style.width=Math.max(0,Math.min(100,(info.db+70)/70*100))+"%";
-    if(!CAL.run)$("c-caltxt").textContent=info.voiced&&!inr?"Escucho "+midiName(Math.round(info.m)-S.clTrans)+"; tocá "+midiName(st.w):"Esperando "+midiName(st.w)+"…";
+    if(!CAL.run)$("c-caltxt").textContent=info.voiced&&!inr?"Escucho "+midiName(Math.round(info.m)-PF().trans)+"; tocá "+midiName(st.w):"Esperando "+midiName(st.w)+"…";
     else $("c-caltxt").textContent="Sostené… "+Math.min(100,Math.round((ts-CAL.run.start-300)/15))+" %";}
   if(!inr){if(CAL.run&&ts-CAL.run.last>200)CAL.run=null;return;}
   if(!CAL.run)CAL.run={start:ts,last:ts,devs:[]};
@@ -883,20 +937,20 @@ function calSink(ts,info){
 }
 function calNext(){CAL.i++;while(CAL.i<CAL.steps.length&&CAL.steps[CAL.i].skip)CAL.i++;
   if(CAL.i>=CAL.steps.length){CAL.done=true;const v=CAL.steps.filter(x=>x.dev!==null).map(x=>x.dev);CAL.med=median(v);
-    CAL.newA4=v.length?Math.min(466,Math.max(415,S.a4*Math.pow(2,CAL.med/1200))):0;}
+    CAL.newA4=v.length?Math.min(466,Math.max(415,PF().a4*Math.pow(2,CAL.med/1200))):0;}
   calRender();}
 function bindCal(){
   $("c-calnote").addEventListener("change",e=>{S.calPc=parseInt(e.target.value,10);changed();});
-  $("c-a4reset").addEventListener("click",()=>{S.a4=440;changed();renderClar();status("A4 restablecido a 440 Hz.");});
+  $("c-a4reset").addEventListener("click",()=>{PF().a4=440;changed();renderClar();status("A4 restablecido a 440 Hz.");});
   $("c-cal").addEventListener("click",async()=>{
     if(running){status("Terminá la sesión antes de calibrar.");return;}
     if(MIC.sink){MIC.sink=null;testUi(false);}
     if(!(await micStart()))return;
-    const m0=52+mod12(S.calPc-52);CAL.steps=[m0,m0+12,m0+24].filter(m=>m<=88).map(w=>({w,exp:w+S.clTrans,dev:null,skip:false}));
+    const low=PF().low,m0=low+mod12(S.calPc-low);CAL.steps=[m0,m0+12,m0+24].filter(m=>m<=88).map(w=>({w,exp:w+PF().trans,dev:null,skip:false}));
     CAL.on=true;CAL.i=0;CAL.run=null;CAL.done=false;MIC.sink=calSink;$("c-calpanel").hidden=false;calRender();});
   $("c-calskip").addEventListener("click",()=>{const st=CAL.steps[CAL.i];if(!st)return;st.skip=true;CAL.run=null;calNext();});
   $("c-calcancel").addEventListener("click",()=>calReset(true));
-  $("c-calapply").addEventListener("click",()=>{if(!CAL.newA4)return;S.a4=Math.round(CAL.newA4*10)/10;changed();renderClar();status("A4 ajustado a "+String(S.a4).replace(".",",")+" Hz.");calReset(true);});
+  $("c-calapply").addEventListener("click",()=>{if(!CAL.newA4)return;PF().a4=Math.round(CAL.newA4*10)/10;changed();renderClar();status("A4 ajustado a "+String(PF().a4).replace(".",",")+" Hz.");calReset(true);});
 }
 
 /* ===================== EXPORTAR / IMPORTAR ===================== */

@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el dispositivo para usarla sin conexión.
 // Al publicar cambios, subí el número de VERSION para que los dispositivos se actualicen.
-const VERSION="v5";
+const VERSION="v6";
 const CACHE = "cuatriadas-" + VERSION;
 const ARCHIVOS = [
   "./",
